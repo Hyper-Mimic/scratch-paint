@@ -22,7 +22,7 @@ import {setCustomFonts} from '../reducers/custom-fonts';
 
 import {getSelectedLeafItems} from '../helper/selection';
 import {convertToBitmap, convertToVector} from '../helper/bitmap';
-import {resizeView, resetZoom, zoomOnSelection, OUTERMOST_ZOOM_LEVEL} from '../helper/view';
+import {resizeView, resetZoom, zoomOnSelection, ZOOM_FACTOR} from '../helper/view';
 import EyeDropperTool from '../helper/tools/eye-dropper';
 
 import Modes, {BitmapModes, VectorModes} from '../lib/modes';
@@ -73,9 +73,6 @@ window.paper = paper;
  * fit the current costume comfortably. Leave undefined to perform no zoom to fit.
  */
 class PaintEditor extends React.Component {
-    static get ZOOM_INCREMENT () {
-        return 0.5;
-    }
     constructor (props) {
         super(props);
         bindAll(this, [
@@ -234,18 +231,15 @@ class PaintEditor extends React.Component {
         this.props.setReduxTheme(newTheme === this.props.theme ? 'default' : newTheme);
     }
     handleZoomIn () {
-        // Make the "next step" after the outermost zoom level be the default
-        // zoom level (0.5)
-        let zoomIncrement = PaintEditor.ZOOM_INCREMENT;
-        if (paper.view.zoom === OUTERMOST_ZOOM_LEVEL) {
-            zoomIncrement = 0.5 - OUTERMOST_ZOOM_LEVEL;
-        }
-        zoomOnSelection(zoomIncrement);
+        // A ratio rather than an amount: every press magnifies by the same factor, and 1.5 happens
+        // to land the step out of the outermost level exactly on the 0.5 the editor resets to —
+        // which an additive increment had to special-case by hand.
+        zoomOnSelection(ZOOM_FACTOR);
         this.props.updateViewBounds(paper.view.matrix);
         this.handleSetSelectedItems();
     }
     handleZoomOut () {
-        zoomOnSelection(-PaintEditor.ZOOM_INCREMENT);
+        zoomOnSelection(1 / ZOOM_FACTOR);
         this.props.updateViewBounds(paper.view.matrix);
         this.handleSetSelectedItems();
     }

@@ -19,6 +19,18 @@ const BUFFER = 50; // Number of pixels of allowance around objects at the edges 
 const MIN_RATIO = .125; // Zoom in to at least 1/8 of the screen. This way you don't end up incredibly
 //                         zoomed in for tiny costumes.
 const OUTERMOST_ZOOM_LEVEL = 0.333;
+// Deepest zoom. The multiply-by-ZOOM_FACTOR step has no natural ceiling, so without this a held
+// zoom-in button or a fast wheel runs away — fifteen presses from the 0.5 default reach 219x and
+// keep going. At 32x one project unit is drawn 32 CSS pixels across, which is deep enough for
+// pixel-level retouching; the buttons reach it in eleven presses (the tenth is 28.8x). It has to
+// stay above the ceiling zoomToFit imposes on itself (0.5 / MIN_RATIO = 4x, which is how tiny
+// costumes fill the viewport) or fitting would be capped.
+const INNERMOST_ZOOM_LEVEL = 32;
+// Ratio of a single zoom step, shared by the buttons and the wheel. Every zoom gesture is geometric
+// — a ratio of the current zoom — and not an amount added to it: an added step magnifies less and
+// less the further in you are (1 -> 1.5 is +50%, 2 -> 2.5 is +25%, 10 -> 10.5 is +5%), so the zoom
+// feels like it stalls. The wheel derives its per-delta factor from this same knob.
+const ZOOM_FACTOR = 1.5;
 let ART_BOARD_BOUNDS;
 let MAX_WORKSPACE_BOUNDS;
 /* eslint-enable import/no-mutable-exports */
@@ -116,17 +128,28 @@ const resizeCrosshair = () => {
     }
 };
 
+/**
+ * Force a zoom level into the range the editor supports. Every path that can change the zoom has to
+ * go through this, or one of them becomes the way around the limits: the buttons and the wheel both
+ * land in applyZoom, but zoomToFit assigns the zoom itself.
+ * @param {number} zoomLevel Requested zoom, in CSS pixels per project unit
+ * @return {number} The same zoom, held between OUTERMOST_ZOOM_LEVEL and INNERMOST_ZOOM_LEVEL
+ */
+const clampZoomLevel = zoomLevel => Math.min(
+    INNERMOST_ZOOM_LEVEL,
+    Math.max(OUTERMOST_ZOOM_LEVEL, zoomLevel));
+
 // Zoom keeping a project-space point fixed.
 // This article was helpful http://matthiasberth.com/tech/stable-zoom-and-pan-in-paperjs
-const zoomOnFixedPoint = (deltaZoom, fixedPoint) => {
+const applyZoom = (newZoom, fixedPoint) => {
     const view = paper.view;
     const preZoomCenter = view.center;
-    const newZoom = Math.max(OUTERMOST_ZOOM_LEVEL, view.zoom + deltaZoom);
-    const scaling = view.zoom / newZoom;
+    const clampedZoom = clampZoomLevel(newZoom);
+    const scaling = view.zoom / clampedZoom;
     const preZoomOffset = fixedPoint.subtract(preZoomCenter);
     const postZoomOffset = fixedPoint.subtract(preZoomOffset.multiply(scaling))
         .subtract(preZoomCenter);
-    view.zoom = newZoom;
+    view.zoom = clampedZoom;
     view.translate(postZoomOffset.multiply(-1));
 
     setWorkspaceBounds(true /* clipEmpty */);
@@ -134,8 +157,17 @@ const zoomOnFixedPoint = (deltaZoom, fixedPoint) => {
     resizeCrosshair();
 };
 
-// Zoom keeping the selection center (if any) fixed.
-const zoomOnSelection = deltaZoom => {
+// Multiplicative zoom step, keeping a project-space point fixed. The wheel comes through here with
+// a factor derived from its scroll delta, so a notch magnifies the same fraction at every level.
+const zoomOnFixedPoint = (zoomFactor, fixedPoint) => {
+    applyZoom(paper.view.zoom * zoomFactor, fixedPoint);
+};
+
+// Zoom step as a ratio of the current zoom, keeping the selection center (if any) fixed. The zoom
+// buttons use this: every press magnifies by the same factor. An amount added to the zoom instead
+// would magnify less and less the further in you are — 1 -> 1.5 is +50%, 2 -> 2.5 is +25%,
+// 10 -> 10.5 is +5% — which reads as the zoom refusing to go any deeper.
+const zoomOnSelection = zoomFactor => {
     let fixedPoint;
     const items = getSelectedRootItems();
     if (items.length > 0) {
@@ -151,11 +183,11 @@ const zoomOnSelection = deltaZoom => {
     } else {
         fixedPoint = paper.project.view.center;
     }
-    zoomOnFixedPoint(deltaZoom, fixedPoint);
+    applyZoom(paper.view.zoom * zoomFactor, fixedPoint);
 };
 
 const resetZoom = () => {
-    paper.project.view.zoom = .5;
+    paper.project.view.zoom = clampZoomLevel(.5);
     setWorkspaceBounds(true /* clipEmpty */);
     resizeCrosshair();
     clampViewBounds();
@@ -204,7 +236,9 @@ const zoomToFit = isBitmap => {
         ratio = Math.max(Math.min(1, ratio), MIN_RATIO);
         if (ratio < 1) {
             paper.view.center = bounds.center;
-            paper.view.zoom = paper.view.zoom / ratio;
+            // ratio < 1 means this only ever zooms in, so it is the one zoom path that does not go
+            // through applyZoom and would otherwise be the way around INNERMOST_ZOOM_LEVEL.
+            paper.view.zoom = clampZoomLevel(paper.view.zoom / ratio);
             resizeCrosshair();
             clampViewBounds();
         }
@@ -219,11 +253,14 @@ export {
     ART_BOARD_WIDTH,
     CENTER,
     OUTERMOST_ZOOM_LEVEL,
+    INNERMOST_ZOOM_LEVEL,
+    ZOOM_FACTOR,
     SVG_ART_BOARD_WIDTH,
     SVG_ART_BOARD_HEIGHT,
     MAX_WORKSPACE_BOUNDS,
     resizeView,
     clampViewBounds,
+    clampZoomLevel,
     getActionBounds,
     pan,
     resetZoom,
