@@ -40,18 +40,21 @@ class Dropdown extends React.Component {
     }
     render () {
         return (
+            // The spread comes first so that the props below can merge with what it carries:
+            // `className` reaches both the popover and the trigger, and the popover needs the
+            // shared panel class on top of it.
             <Popover
+                {...this.props}
                 body={this.props.popoverContent}
+                className={classNames(styles.modPopover, this.props.className)}
                 isOpen={this.state.isOpen}
-                preferPlace="below"
                 onOuterAction={this.props.onOuterAction ?
                     this.props.onOuterAction : this.handleClosePopover}
-                {...this.props}
+                preferPlace="below"
             >
                 <div
                     className={classNames(styles.dropdown, this.props.className, {
-                        [styles.modOpen]: this.state.isOpen,
-                        [styles.modClosed]: !this.state.isOpen
+                        [styles.modOpen]: this.state.isOpen
                     })}
                     onClick={this.handleToggleOpenState}
                 >

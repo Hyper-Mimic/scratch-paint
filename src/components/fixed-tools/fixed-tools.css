@@ -99,15 +99,17 @@ $border-radius: 0.25rem;
     border-top: 1px solid $ui-pane-border;
 }
 
+/* Rows, using the row skin of hm-select.css. The trigger itself is dressed by dropdown.css. */
 .mod-menu-item {
     display: flex;
-    margin: 0 -$grid-unit;
+    align-items: center;
+    box-sizing: border-box;
     min-width: 6.25rem;
-    padding: calc(3 * $grid-unit);
+    padding: 0.35rem 0.5rem;
+    border-radius: 4px;
     white-space: nowrap;
     cursor: pointer;
     transition: 0.1s ease;
-    align-items: center;
     font-family: "Helvetica Neue", Helvetica, sans-serif;
 }
 
@@ -116,9 +118,11 @@ $border-radius: 0.25rem;
 }
 
 .mod-menu-item:hover {
-    background: $looks-transparent;
+    background-color: $ui-black-transparent;
 }
 
+/* Declared after the hover rule above, so a disabled row keeps the panel background under the
+   pointer instead of taking the tint. */
 .mod-disabled:hover {
     background-color: transparent;
 }

@@ -24,10 +24,14 @@ DisplayFont.propTypes = {
     getFontName: PropTypes.func.isRequired
 };
 
+// Every label the list can show, in the order the menu lists them. Used to reserve the trigger's
+// width so that switching faces cannot resize it.
+const NATIVE_FONTS = Object.values(Fonts);
+
 const ModeToolsComponent = props => (
     <Dropdown
         className={classNames(styles.modUnselect, styles.fontDropdown)}
-        enterExitTransitionDurationMs={60}
+        enterExitTransitionDurationMs={160}
         popoverContent={
             <InputGroup className={styles.modContextMenu}>
                 <Button
@@ -168,6 +172,23 @@ const ModeToolsComponent = props => (
                 font={props.font}
                 getFontName={props.getFontName}
             />
+            {/* Reserves room for the widest label the list can offer, so picking a shorter or a
+                longer face cannot resize the trigger. Each label is rendered in its own face —
+                exactly the way the menu previews it — which is what makes the reserved width the
+                real widest case instead of a guessed number. Hidden and height-less: see
+                `.font-name-sizer`. */}
+            <span
+                aria-hidden="true"
+                className={styles.fontNameSizer}
+            >
+                {NATIVE_FONTS.concat(props.customFonts.map(customFont => customFont.family)).map(font => (
+                    <DisplayFont
+                        key={font}
+                        font={font}
+                        getFontName={props.getFontName}
+                    />
+                ))}
+            </span>
         </span>
     </Dropdown>
 );

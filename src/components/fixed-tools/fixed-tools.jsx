@@ -235,7 +235,7 @@ const FixedToolsComponent = props => {
                     <InputGroup>
                         <Dropdown
                             className={styles.modUnselect}
-                            enterExitTransitionDurationMs={20}
+                            enterExitTransitionDurationMs={160}
                             popoverContent={
                                 <InputGroup
                                     className={styles.modContextMenu}

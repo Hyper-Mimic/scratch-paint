@@ -26,3 +26,12 @@ $form-border: var(--paint-form-border, #E9EEF2);
 $input-background: var(--paint-input-background, #FFFFFF);
 
 $popover-background: var(--paint-popover-background, #FFFFFF);
+
+/* GUI-parity tokens.
+   The GUI writes every entry of src/lib/themes/gui/*.js straight onto :root as a `--*` custom
+   property (see applyGuiColors), so the raw GUI variables are available to the editor as well and
+   do not need a `--paint-*` alias. The fallbacks repeat the GUI light theme, for the standalone
+   playground and the unit tests, which never run the theme bridge. */
+$ui-black-transparent: var(--ui-black-transparent, hsla(0, 0%, 0%, 0.15));
+$ui-white: var(--ui-white, #FFFFFF);
+$shadow: var(--shadow, hsla(0, 0%, 0%, 0.15));

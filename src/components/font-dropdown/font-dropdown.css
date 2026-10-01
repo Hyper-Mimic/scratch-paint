@@ -1,46 +1,70 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
+/* Rows. The row skin of hm-select.css is reproduced here because each dropdown owns its own menu:
+   0.35rem / 0.5rem padding, rounded, and a hover tint instead of the accent fill used before. */
 .mod-menu-item {
     display: flex;
-    margin: 0 -$grid-unit;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
     min-width: 6.25rem;
-    padding: calc(2 * $grid-unit);
-    padding-left: calc(3 * $grid-unit);
-    padding-right: calc(3 * $grid-unit);
-    width: 8.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 4px;
     cursor: pointer;
     transition: 0.1s ease;
-    align-items: center;
     overflow-wrap: anywhere;
 }
 
 .mod-menu-item:hover {
-    background: $looks-secondary;
-    color: white;
+    background-color: $ui-black-transparent;
 }
 
+/* Taking the full width of the panel keeps the rows inside it: the trigger class pins the popover
+   to 8.5rem, so the rows must not claim a width of their own. */
 .mod-context-menu {
     display: flex;
     flex-direction: column;
+    width: 100%;
 }
 
 .mod-unselect {
     user-select: none;
 }
 
+/* A font name is a preview of the face itself, so it stays smaller than the surrounding text.
+   The block child is the width reserve (below); the ellipsis is only for the case where the
+   toolbar itself is too narrow for the reserved width. */
 .displayed-font-name {
     font-size: .8rem;
     overflow: hidden;
     white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
+/* Holds one line per label the list can show. It sits inside the label, so the label's max-content
+   width becomes the widest of its two contents — the name on screen and this stack — which is
+   exactly the room the widest face needs. That is what keeps the trigger a fixed width while
+   switching faces: it is always the widest case, never the current one. Zero height and hidden
+   visibility keep it out of sight and out of the trigger's height; each line is nowrap so a name is
+   measured as one line rather than as a wrapped column. */
+.font-name-sizer {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.font-name-sizer > span {
+    display: block;
+    white-space: nowrap;
+}
+
+/* The trigger body comes from dropdown.css, but its width is left to the content — the same thing
+   the reference select does (`hm-select.css` sets no width at all). `width: auto` is spelled out
+   because the reserve above is what gives it a stable, content-derived width. The class has to
+   stay on the element even so: the GUI addon hooks `[class*="font-dropdown_font-dropdown_"]` for
+   the dropdown's text colour. */
 .font-dropdown {
-    align-items: center;
-    color: $text-primary;
-    display: flex;
-    font-size: 1rem;
-    justify-content: space-between;
-    width: 8.5rem;
-    height: 2rem;
+    width: auto;
 }

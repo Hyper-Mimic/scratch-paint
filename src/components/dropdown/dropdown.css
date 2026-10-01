@@ -1,41 +1,83 @@
 @import '../../css/colors.css';
 
-$arrow-border-width: 14px;
+/* Shared dropdown look, ported from the GUI's src/css/hm-select.css so the editor's dropdowns
+   match the selects of the settings modal: same 2rem trigger, 4px radius, input-coloured surface,
+   accent hover/open border, 8px-radius panel with a soft shadow, and rows that only tint on hover.
+   The class names are kept as they are on purpose — the custom-editor-theme addon of the GUI hooks
+   `dropdown_dropdown_`, `dropdown_dropdown-icon_` and `dropdown_mod-open_` by prefix and would
+   silently stop theming these controls if they were renamed. */
 
 .dropdown {
-    border: 1px solid $form-border;
-    border-radius: 5px;
-    overflow: visible;
+    height: 2rem;
+    max-width: 100%;
     min-width: 3.5rem;
-    color: $looks-secondary;
-    padding: .5rem;
+    /* A flex row so the label and the chevron centre on the cross axis with the chevron pushed to
+       the end — the same layout the reference gets from `display: inline-flex` on its select. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    /* A floor for the gap between the label and the chevron. Triggers that are sized by their
+       content (`width: auto`) have no free space for `space-between` to hand out, which left the
+       chevron touching the text; with a gap the two are always separated, and the fixed-width
+       triggers still push the chevron all the way to the end. */
+    column-gap: 0.5rem;
+    /* Only matters where the control sits in a line of text; ignored inside a flex row. */
+    vertical-align: middle;
+    /* The right padding is the chevron gutter, as in the reference. */
+    padding: 0 1.25rem 0 0.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    color: $text-primary;
+    background-color: $input-background;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    overflow: visible;
+    /* Same transition as forms/input.css, so hovering animates the border like the other inputs. */
+    transition: 0.25s ease-out;
 }
 
 .dropdown:hover {
-    cursor: pointer;
+    border-color: $looks-secondary;
 }
 
+[dir="rtl"] .dropdown {
+    padding: 0 0.5rem 0 1.25rem;
+}
+
+/* The panel is portalled onto <body> and takes no focus, so the open state is marked with a class
+   rather than with `:open`. */
 .mod-open {
-    background-color: $form-border;
+    border-color: $looks-secondary;
 }
 
+/* The caret keeps its recoloured bitmap: tw-recolor paints it at build/first render and the
+   custom-editor-theme addon filters it, so swapping it for a mask would break both. Only its box
+   is sized here.
+   At the reference chevron's box (0.8125rem x 0.5rem) it looked oversized, because the two
+   artworks are not the same kind of shape: the reference is a thin outlined V, while this asset is
+   a *solid* triangle that fills its whole 8 x 5 viewBox. Given the same box the filled triangle
+   covers roughly twice the ink, so it reads far heavier. It is drawn at its native 8 x 5 instead,
+   which puts it back at the weight of the chevron without touching the artwork. */
 .dropdown-icon {
-    width: .5rem;
-    height: .5rem;
-    vertical-align: middle;
-    padding-bottom: .2rem;
-}
-
-[dir="ltr"] .dropdown-icon {
-    margin-left: .5rem;
-}
-
-[dir="rtl"] .dropdown-icon {
-    margin-right: .5rem;
+    width: 0.5rem;
+    height: 0.3125rem;
+    flex: none;
+    transform-origin: center;
+    transition: 0.2s ease-out;
 }
 
 .mod-caret-up {
     transform: rotate(180deg);
-    padding-bottom: 0;
-    padding-top: .2rem;
+}
+
+/* Panel. react-popover draws it outside this component's tree, so it can only be reached through
+   its own global class name. Only the geometry the reference owns is set here — colour,
+   background and border colour stay with color-picker.css, which the custom-editor-theme addon
+   also overrides, so the two do not end up fighting over the same declarations. */
+.mod-popover :global(.Popover-body) {
+    padding: 0.25rem;
+    border-radius: 8px;
+    box-shadow: 0 0 0.75rem $shadow;
 }
