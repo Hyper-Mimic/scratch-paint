@@ -24,7 +24,8 @@ class RoundedRectMode extends React.Component {
         bindAll(this, [
             'activateTool',
             'deactivateTool',
-            'validateColorState'
+            'validateColorState',
+            'reportSelectionRadii'
         ]);
     }
     componentDidMount () {
@@ -38,6 +39,7 @@ class RoundedRectMode extends React.Component {
         }
         if (this.tool && nextProps.selectedItems !== this.props.selectedItems) {
             this.tool.onSelectionChanged(nextProps.selectedItems);
+            this.reportSelectionRadii();
         }
         if (this.tool && nextProps.roundedRectRadii !== this.props.roundedRectRadii) {
             this.tool.setCornerRadii(nextProps.roundedRectRadii);
@@ -72,6 +74,13 @@ class RoundedRectMode extends React.Component {
             this.tool.setCornerRadii(this.props.roundedRectRadii);
         }
         this.tool.activate();
+    }
+    reportSelectionRadii () {
+        // Send the radii of a shape that was just picked up back to the toolbar, so the value on
+        // screen is the one the shape actually has. Shapes this tool did not draw report nothing,
+        // which leaves the toolbar's own value alone.
+        const radii = this.tool.getSelectionRadii();
+        if (radii) this.props.onCornerRadiiChange(radii);
     }
     validateColorState () {
         const {strokeWidth} = this.props.colorState;
@@ -143,6 +152,7 @@ RoundedRectMode.propTypes = {
     isRoundedRectModeActive: PropTypes.bool.isRequired,
     onChangeFillColor: PropTypes.func.isRequired,
     onChangeStrokeColor: PropTypes.func.isRequired,
+    onCornerRadiiChange: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
     roundedRectRadii: PropTypes.arrayOf(PropTypes.number),
     selectedItems: PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)),

@@ -88,7 +88,7 @@ class PaintEditor extends React.Component {
             'handleZoomIn',
             'handleZoomOut',
             'handleZoomReset',
-            'handleRoundedRectRadiiChange'
+            'handleCornerRadiiChange'
         ]);
         this.state = {
             canvas: null,
@@ -98,9 +98,6 @@ class PaintEditor extends React.Component {
         this.props.setLayout(this.props.rtl ? 'rtl' : 'ltr');
         this.props.onCustomFontsChanged(this.props.customFonts);
         resizeView(this.props.width, this.props.height);
-    }
-    handleRoundedRectRadiiChange (roundedRectRadii) {
-        this.setState({roundedRectRadii});
     }
     componentDidMount () {
         document.addEventListener('keydown', this.props.onKeyPress);
@@ -152,6 +149,18 @@ class PaintEditor extends React.Component {
         document.removeEventListener('touchstart', this.onMouseDown);
         document.removeEventListener('mouseup', this.onMouseUp);
         document.removeEventListener('touchend', this.onMouseUp);
+    }
+    /**
+     * Two things report through here: the radius inputs in the toolbar when they are edited, and
+     * the tool when it picks up a rounded rectangle and finds out what radii that shape has.
+     * Dropping reports that change nothing keeps selecting a shape from re-rendering the editor.
+     * @param {Array<number>} cornerRadii Radii as [topLeft, topRight, bottomRight, bottomLeft]
+     */
+    handleCornerRadiiChange (cornerRadii) {
+        const {roundedRectRadii} = this.state;
+        if (!Array.isArray(cornerRadii) || cornerRadii.length !== roundedRectRadii.length) return;
+        if (roundedRectRadii.every((radius, index) => radius === cornerRadii[index])) return;
+        this.setState({roundedRectRadii: cornerRadii});
     }
     switchModeForFormat (newFormat) {
         if ((isVector(newFormat) && (this.props.mode in VectorModes)) ||
@@ -357,7 +366,7 @@ class PaintEditor extends React.Component {
                 onZoomIn={this.handleZoomIn}
                 onZoomOut={this.handleZoomOut}
                 onZoomReset={this.handleZoomReset}
-                onDrawRoundedRect={this.handleRoundedRectRadiiChange}
+                onCornerRadiiChange={this.handleCornerRadiiChange}
                 roundedRectRadii={this.state.roundedRectRadii}
             />
         );

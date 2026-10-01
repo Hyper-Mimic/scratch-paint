@@ -1,69 +1,56 @@
 @import "../../css/colors.css";
 @import "../../css/units.css";
 
-.mod-menu-item {
+/* The trigger is followed by the radius field(s). The label of the radius field only carries a
+   margin to its own input, so the two blocks used to sit flush against each other; `$space`
+   restores the same 0.5rem that separates two stacked input groups. */
+.rounded-rect-params {
     display: flex;
-    margin: 0 -$grid-unit;
-    min-width: 6.25rem;
-    padding: calc(2 * $grid-unit);
-    padding-left: calc(3 * $grid-unit);
-    padding-right: calc(3 * $grid-unit);
-    width: 8.5rem;
-    cursor: pointer;
-    transition: 0.1s ease;
     align-items: center;
-    overflow-wrap: anywhere;
+    gap: $space;
 }
 
-.mod-menu-item:hover {
-    background: $looks-secondary;
-    color: white;
-}
-
-.mod-context-menu {
-    display: flex;
-    flex-direction: column;
-}
-
-.mod-unselect {
+/* The trigger body comes from dropdown.css; this only keeps the mode name on one line and out of
+   the browser's text selection. */
+.mode-dropdown {
+    white-space: nowrap;
     user-select: none;
 }
 
-.menu-item {
-    display: flex;
-    margin: 0 -$grid-unit;
-    min-width: 6.25rem;
-    padding: calc(2 * $grid-unit);
-    padding-left: calc(3 * $grid-unit);
-    padding-right: calc(3 * $grid-unit);
-    width: 7.5rem;
-    cursor: pointer;
-    transition: 0.1s ease;
-    align-items: center;
-    overflow-wrap: anywhere;
-    font-size: .8rem;
-}
-
-.menu-item:hover {
-    background: $looks-secondary;
-    color: white;
+.current-mode-label {
+    display: inline-block;
 }
 
 .menu-group {
     display: flex;
     flex-direction: column;
-    border-radius: 4px;
-    padding: calc($grid-unit / 2) 0;
 }
 
-.roundedRectParams {
+/* Rows, using the row skin of hm-select.css. */
+.menu-item {
     display: flex;
-    margin: 0 $grid-unit;
+    align-items: center;
+    box-sizing: border-box;
+    width: 7.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+    transition: 0.1s ease;
 }
 
-.modeDropdown {
-    height: 32px;
-    margin: 0 $grid-unit;
-    user-select: none;
+.menu-item:hover {
+    background-color: $ui-black-transparent;
+}
+
+/* The row matching the applied mode, mirroring the reference's `option:checked`: the accent
+   surface is the selection cue, so the row keeps it while the pointer is over it. */
+.menu-item-selected,
+.menu-item-selected:hover {
+    color: $ui-white;
+    background-color: $looks-secondary;
+}
+
+.corner-inputs {
+    display: flex;
     align-items: center;
 }

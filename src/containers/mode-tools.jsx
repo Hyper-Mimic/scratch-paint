@@ -223,7 +223,8 @@ class ModeTools extends React.Component {
                 onPasteFromClipboard={this.handlePasteFromClipboard}
                 onPointPoints={this.handlePointPoints}
                 onUpdateImage={this.props.onUpdateImage}
-                onDrawRoundedRect={this.props.onDrawRoundedRect}
+                onCornerRadiiChange={this.props.onCornerRadiiChange}
+                roundedRectRadii={this.props.roundedRectRadii}
             />
         );
     }
@@ -233,10 +234,12 @@ ModeTools.propTypes = {
     clearSelectedItems: PropTypes.func.isRequired,
     format: PropTypes.oneOf(Object.keys(Formats)),
     mode: PropTypes.oneOf(Object.keys(Modes)),
+    onCornerRadiiChange: PropTypes.func.isRequired,
     onCopyToClipboard: PropTypes.func.isRequired,
     onManageFonts: PropTypes.func,
     onPasteFromClipboard: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
+    roundedRectRadii: PropTypes.arrayOf(PropTypes.number),
     // Listen on selected items to update hasSelectedPoints
     selectedItems:
         PropTypes.arrayOf(PropTypes.instanceOf(paper.Item)), // eslint-disable-line react/no-unused-prop-types

@@ -106,8 +106,9 @@ const PaintEditorComponent = props => (
                         <InputGroup className={styles.modModeTools}>
                             <ModeToolsContainer
                                 onUpdateImage={props.onUpdateImage}
-                                onDrawRoundedRect={props.onDrawRoundedRect}
+                                onCornerRadiiChange={props.onCornerRadiiChange}
                                 onManageFonts={props.onManageFonts}
+                                roundedRectRadii={props.roundedRectRadii}
                             />
                         </InputGroup>
                     </div> :
@@ -171,6 +172,7 @@ const PaintEditorComponent = props => (
                     />
                     <RoundedRectMode
                         onUpdateImage={props.onUpdateImage}
+                        onCornerRadiiChange={props.onCornerRadiiChange}
                         roundedRectRadii={props.roundedRectRadii}
                     />
                 </div>
@@ -346,19 +348,20 @@ PaintEditorComponent.propTypes = {
     isEyeDropping: PropTypes.bool,
     name: PropTypes.string,
     onChangeTheme: PropTypes.func.isRequired,
+    onCornerRadiiChange: PropTypes.func,
     onManageFonts: PropTypes.func,
     onRedo: PropTypes.func.isRequired,
     onSwitchToBitmap: PropTypes.func.isRequired,
     onSwitchToVector: PropTypes.func.isRequired,
     onUndo: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
-    onDrawRoundedRect: PropTypes.func,
     onUpdateName: PropTypes.func.isRequired,
     onZoomIn: PropTypes.func.isRequired,
     onZoomOut: PropTypes.func.isRequired,
     onZoomReset: PropTypes.func.isRequired,
     rotationCenterX: PropTypes.number,
     rotationCenterY: PropTypes.number,
+    roundedRectRadii: PropTypes.arrayOf(PropTypes.number),
     rtl: PropTypes.bool,
     setCanvas: PropTypes.func.isRequired,
     setTextArea: PropTypes.func.isRequired,
