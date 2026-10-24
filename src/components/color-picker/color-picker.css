@@ -121,32 +121,96 @@ body :global(.Popover) {
     flex-direction: row-reverse;
 }
 
+/* A colour swatch and its hex field inside one frame, split by a hairline.
+   These used to be two pills welded together: the colour input had no radius while the text field
+   kept .input-form's 2rem capsule, so the pair read as one long pill with a colour block stuck on
+   the end. The frame owns the border and the radius now, and both halves are square inside it. */
 .picker-row {
     display: flex;
-    margin: 8px;
-    margin-top: 12px;
-    width: 150px;
-    align-items: center;
-}
-.picker-row .picker-color {
-    border: none;
-    border-radius: 0;
-    padding: 0 0.2rem;
-    width: 3rem;
     box-sizing: border-box;
-    cursor: pointer;
+    align-items: stretch;
+    width: 150px;
+    height: 2rem;
+    margin: 12px auto 8px;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 6px;
+    background-color: $input-background;
+    /* Clips the swatch's square corners to the frame's radius. */
+    overflow: hidden;
+}
+
+/* The field inside is borderless, so its own :focus shadow would draw a rounded rectangle inside
+   square corners -- the ring belongs to the frame. */
+.picker-row:focus-within {
+    border-color: $looks-secondary;
+    box-shadow: 0 0 0 0.15rem $looks-transparent;
+}
+
+.picker-row .picker-color {
+    /* Required, not cosmetic: without it Chrome paints its own inset border and padding inside the
+       element and none of the sizes below line up. */
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 0 0 2rem;
+    width: 2rem;
+    height: 100%;
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
 }
+
+/* A 4px ring of frame colour plus a 3px radius: the swatch keeps a hairline of its own against the
+   colour on every theme. */
+.picker-row .picker-color::-webkit-color-swatch-wrapper {
+    padding: 4px;
+}
+
+.picker-row .picker-color::-webkit-color-swatch {
+    border: none;
+    border-radius: 3px;
+}
+
+.picker-row .picker-color::-moz-color-swatch {
+    border: none;
+    border-radius: 3px;
+}
+
+/* The divider is the field's own left edge -- a 1px rule is crisper than a separate element and it
+   cannot drift out of alignment. Overrides .input-form's 2rem radius and full border. */
 .picker-row .picker-text {
     box-sizing: border-box;
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    border-left: 1px solid $ui-black-transparent;
+    border-radius: 0;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.3px;
 }
-[dir="ltr"] .picker-row .picker-text {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+
+/* The field must never draw its own focus ring -- the frame's :focus-within is the only ring.
+   `!important` because the editor theme addon styles every .input-form:focus with
+   `[class*="input_input-form_"]:not(...):not(...):focus` (0,4,0), and it also repaints the divider
+   with its accent, so the border colour is reset here as well. */
+.picker-row .picker-text:focus {
+  border-color: $ui-black-transparent !important;
+  box-shadow: none !important;
+  outline: none;
 }
-[dir="rtl"] .picker-row .picker-text {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
+
+/* Chrome draws its own ring around the native colour input too -- and so does the editor theme
+   addon: scratch-paint's Input prepends .input-form to every input it renders, the colour one
+   included, so `[class*="input_input-form_"]:not(...):not(...):focus` (0,4,0) paints the same 4px
+   accent ring on the swatch. `!important` is the only way past that specificity. */
+.picker-row .picker-color:focus,
+.picker-row .picker-color:focus-visible {
+  outline: none;
+  box-shadow: none !important;
 }
