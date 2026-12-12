@@ -9,6 +9,7 @@ import {clampViewBounds, pan, zoomOnFixedPoint, getWorkspaceBounds, ZOOM_FACTOR}
 import {updateViewBounds} from '../reducers/view-bounds';
 import {redrawSelectionBox} from '../reducers/selected-items';
 
+import CanvasTouchGestures from '../lib/touch-gestures';
 import {getEventXY} from '../lib/touch-utils';
 import bindAll from 'lodash.bindall';
 
@@ -44,23 +45,48 @@ class ScrollableCanvas extends React.Component {
             'handleVerticalScrollbarMouseDown',
             'handleVerticalScrollbarMouseMove',
             'handleVerticalScrollbarMouseUp',
-            'handleWheel'
+            'handleWheel',
+            'handleGestureViewChange',
+            'attachCanvas',
+            'detachCanvas'
         ]);
     }
     componentDidMount () {
-        if (this.props.canvas) {
-            this.props.canvas.addEventListener('wheel', this.handleWheel);
-            this.props.canvas.addEventListener('mousedown', this.handleMouseDown);
-        }
+        this.attachCanvas(this.props.canvas);
     }
     componentWillReceiveProps (nextProps) {
-        if (nextProps.canvas) {
-            if (this.props.canvas) {
-                this.props.canvas.removeEventListener('wheel', this.handleWheel);
-                this.props.canvas.removeEventListener('mousedown', this.handleMouseDown);
-            }
-            nextProps.canvas.addEventListener('wheel', this.handleWheel);
-            nextProps.canvas.addEventListener('mousedown', this.handleMouseDown);
+        // Only when the canvas itself is replaced. Re-attaching on every prop change would reset a
+        // pinch in progress, and every pinch frame updates the view bounds and so re-renders us.
+        if (nextProps.canvas !== this.props.canvas) {
+            this.detachCanvas(this.props.canvas);
+            this.attachCanvas(nextProps.canvas);
+        }
+    }
+    componentWillUnmount () {
+        this.detachCanvas(this.props.canvas);
+    }
+    attachCanvas (canvas) {
+        if (!canvas) return;
+        canvas.addEventListener('wheel', this.handleWheel);
+        canvas.addEventListener('mousedown', this.handleMouseDown);
+        this.touchGestures = new CanvasTouchGestures(canvas, this.handleGestureViewChange);
+        this.touchGestures.attach();
+    }
+    detachCanvas (canvas) {
+        if (canvas) {
+            canvas.removeEventListener('wheel', this.handleWheel);
+            canvas.removeEventListener('mousedown', this.handleMouseDown);
+        }
+        if (this.touchGestures) {
+            this.touchGestures.detach();
+            this.touchGestures = null;
+        }
+    }
+    handleGestureViewChange (isZoomed) {
+        this.props.updateViewBounds(paper.view.matrix);
+        if (isZoomed) {
+            // Selection handles are sized against the zoom, so they need resizing after a pinch
+            this.props.redrawSelectionBox();
         }
     }
     handleMouseDown (event) {

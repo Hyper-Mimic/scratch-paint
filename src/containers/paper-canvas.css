@@ -6,6 +6,14 @@
     margin: auto;
     position: absolute;
     background-color: #D9E3F2;
+
+    /* The editor handles panning and pinching itself, so the browser must not read the same
+       gestures as page scroll or page zoom. Without this a pinch zooms the whole page and a drag
+       rubber-bands it, and neither reaches the canvas. */
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 [data-paint-theme="dark"] .paper-canvas {
     background-color: #222;

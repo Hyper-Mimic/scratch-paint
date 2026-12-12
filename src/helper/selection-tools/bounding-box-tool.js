@@ -6,11 +6,17 @@ import {getGuideColor, removeBoundsPath, removeBoundsHandles} from '../guides';
 import {getGuideLayer, setGuideItem} from '../layer';
 
 import Cursors from '../../lib/cursors';
+import {isCoarsePointer} from '../../lib/coarse-pointer';
 import ScaleTool from './scale-tool';
 import RotateTool from './rotate-tool';
 import MoveTool from './move-tool';
 
 const SELECTION_ANCHOR_SIZE = 12;
+// Fingers need a much larger target than a mouse pointer. These are CSS pixels, so they are
+// divided by the zoom just like the visible handles. The artwork is unchanged: only transparent
+// hit-test items are added underneath.
+const TOUCH_SCALE_HANDLE_RADIUS = 14;
+const TOUCH_ROTATE_HANDLE_PADDING = 12;
 /** SVG for the rotation icon on the bounding box */
 const ARROW_PATH = 'M19.28,1.09C19.28.28,19,0,18.2,0c-1.67,0-3.34,0-5,0-.34,0-.88.24-1,.47a1.4,1.4,' +
     '0,0,0,.36,1.08,15.27,15.27,0,0,0,1.46,1.36A6.4,6.4,0,0,1,6.52,4,5.85,5.85,0,0,1,5.24,3,15.27,15.27,' +
