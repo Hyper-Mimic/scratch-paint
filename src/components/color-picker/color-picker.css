@@ -137,13 +137,18 @@ body :global(.Popover) {
     background-color: $input-background;
     /* Clips the swatch's square corners to the frame's radius. */
     overflow: hidden;
+    /* Matches .input-form (src/components/forms/input.css): the focus ring fades in over 0.25s
+       instead of appearing instantly. */
+    transition: 0.25s ease-out;
 }
 
 /* The field inside is borderless, so its own :focus shadow would draw a rounded rectangle inside
-   square corners -- the ring belongs to the frame. */
+   square corners -- the ring belongs to the frame.
+   Same geometry and colour as .input-form:focus -- 0.25rem of $looks-transparent -- so the control
+   reads exactly like the editor's own fields when focused. */
 .picker-row:focus-within {
     border-color: $looks-secondary;
-    box-shadow: 0 0 0 0.15rem $looks-transparent;
+    box-shadow: 0 0 0 0.25rem $looks-transparent;
 }
 
 .picker-row .picker-color {
