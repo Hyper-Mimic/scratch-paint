@@ -25,7 +25,7 @@ const OUTERMOST_ZOOM_LEVEL = 0.333;
 // pixel-level retouching; the buttons reach it in eleven presses (the tenth is 28.8x). It has to
 // stay above the ceiling zoomToFit imposes on itself (0.5 / MIN_RATIO = 4x, which is how tiny
 // costumes fill the viewport) or fitting would be capped.
-const INNERMOST_ZOOM_LEVEL = 32;
+const INNERMOST_ZOOM_LEVEL = 100;
 // Ratio of a single zoom step, shared by the buttons and the wheel. Every zoom gesture is geometric
 // — a ratio of the current zoom — and not an amount added to it: an added step magnifies less and
 // less the further in you are (1 -> 1.5 is +50%, 2 -> 2.5 is +25%, 10 -> 10.5 is +5%), so the zoom
