@@ -16,6 +16,7 @@ import {
     clampViewBounds, resetZoom, setWorkspaceBounds, zoomToFit, resizeCrosshair
 } from '../helper/view';
 import {ensureClockwise, scaleWithStrokes} from '../helper/math';
+import {createTextItemFromSvgNode} from '../helper/svg-text-import';
 import {clearHoveredItem} from '../reducers/hover';
 import {clearPasteOffset} from '../reducers/clipboard';
 import {changeFormat} from '../reducers/format';
@@ -246,6 +247,12 @@ class PaperCanvas extends React.Component {
         paper.project.importSVG(svg, {
             expandShapes: true,
             insert: false,
+            onImport: function (node, item) {
+                if (node.nodeName && node.nodeName.toLowerCase() === 'text') {
+                    return createTextItemFromSvgNode(node) || item;
+                }
+                return item;
+            },
             onLoad: function (item) {
                 if (!item) {
                     log.error('SVG import failed:');

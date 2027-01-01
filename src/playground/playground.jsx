@@ -9,11 +9,14 @@ import {intlInitialState, IntlProvider} from './reducers/intl.js';
 import styles from './playground.css';
 // scratch-render-fonts is a playground-only dep. Fonts are expected to be imported
 // as a peer dependency, otherwise there will be two copies of them.
-import {FONTS} from 'scratch-render-fonts';
+import loadScratchFonts from 'scratch-render-fonts';
 
 const appTarget = document.createElement('div');
 appTarget.setAttribute('class', styles.playgroundContainer);
 document.body.appendChild(appTarget);
+// Inject the Scratch @font-face rules up front so text renders with the same fonts and
+// metrics as the Scratch GUI (and as the text-to-outline conversion uses).
+loadScratchFonts();
 const store = createStore(
     reducer,
     intlInitialState,
