@@ -18,6 +18,7 @@ import {
 import {HANDLE_RATIO, ensureClockwise} from '../helper/math';
 import {getRaster} from '../helper/layer';
 import {flipBitmapHorizontal, flipBitmapVertical, selectAllBitmap} from '../helper/bitmap';
+import {getActiveTextTool} from '../helper/text-outline/controller.js';
 import Formats, {isBitmap} from '../lib/format';
 import Modes from '../lib/modes';
 
@@ -33,6 +34,7 @@ class ModeTools extends React.Component {
             'handleFlipHorizontal',
             'handleFlipVertical',
             'handleDelete',
+            'handleOutlineText',
             'handlePasteFromClipboard',
             'handlePointPoints'
         ]);
@@ -190,6 +192,10 @@ class ModeTools extends React.Component {
             this._handleFlip(1, -1, selectedItems);
         }
     }
+    handleOutlineText () {
+        const tool = getActiveTextTool();
+        if (tool) tool.outlineText();
+    }
     handlePasteFromClipboard () {
         if (this.props.onPasteFromClipboard()) {
             this.props.onUpdateImage();
@@ -212,6 +218,8 @@ class ModeTools extends React.Component {
     render () {
         return (
             <ModeToolsComponent
+                canOutlineText={this.props.canOutlineText}
+                gandiEnabled={this.props.gandiEnabled}
                 hasSelectedUncurvedPoints={this.hasSelectedUncurvedPoints()}
                 hasSelectedUnpointedPoints={this.hasSelectedUnpointedPoints()}
                 onCopyToClipboard={this.props.onCopyToClipboard}
@@ -220,6 +228,7 @@ class ModeTools extends React.Component {
                 onFlipHorizontal={this.handleFlipHorizontal}
                 onFlipVertical={this.handleFlipVertical}
                 onManageFonts={this.props.onManageFonts}
+                onOutlineText={this.handleOutlineText}
                 onPasteFromClipboard={this.handlePasteFromClipboard}
                 onPointPoints={this.handlePointPoints}
                 onUpdateImage={this.props.onUpdateImage}
@@ -231,8 +240,10 @@ class ModeTools extends React.Component {
 }
 
 ModeTools.propTypes = {
+    canOutlineText: PropTypes.bool,
     clearSelectedItems: PropTypes.func.isRequired,
     format: PropTypes.oneOf(Object.keys(Formats)),
+    gandiEnabled: PropTypes.bool,
     mode: PropTypes.oneOf(Object.keys(Modes)),
     onCornerRadiiChange: PropTypes.func.isRequired,
     onCopyToClipboard: PropTypes.func.isRequired,
@@ -246,11 +257,17 @@ ModeTools.propTypes = {
     setSelectedItems: PropTypes.func.isRequired
 };
 
-const mapStateToProps = state => ({
-    format: state.scratchPaint.format,
-    mode: state.scratchPaint.mode,
-    selectedItems: state.scratchPaint.selectedItems
-});
+const mapStateToProps = state => {
+    const selectedItems = state.scratchPaint.selectedItems || [];
+    const hasSelectedText = selectedItems.some(item => item instanceof paper.PointText);
+    return {
+        canOutlineText: !isBitmap(state.scratchPaint.format) &&
+            (Boolean(state.scratchPaint.textEditTarget) || hasSelectedText),
+        format: state.scratchPaint.format,
+        mode: state.scratchPaint.mode,
+        selectedItems: state.scratchPaint.selectedItems
+    };
+};
 const mapDispatchToProps = dispatch => ({
     clearSelectedItems: () => {
         dispatch(clearSelectedItems());

@@ -29,6 +29,7 @@
     "keymirror": "0.1.1",
     "lodash.bindall": "4.4.0",
     "lodash.omit": "4.5.0",
+    "opentype.js": "^2.0.0",
     "parse-color": "1.0.0",
     "prop-types": "^15.5.10"
   },

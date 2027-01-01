@@ -25,6 +25,16 @@
     padding-left: calc(3 * $grid-unit);
 }
 
+[dir="ltr"] .mod-dashed-border-left {
+    border-left: 1px dashed $ui-pane-border;
+    padding-left: calc(3 * $grid-unit);
+}
+
+[dir="rtl"] .mod-dashed-border-left {
+    border-right: 1px dashed $ui-pane-border;
+    padding-right: calc(3 * $grid-unit);
+}
+
 .mod-labeled-icon-height {
     display: flex;
     height: 2.85rem; /* for the second row so the dashed borders are equal in size */

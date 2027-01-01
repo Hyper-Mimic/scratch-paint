@@ -17,6 +17,7 @@ import {clearSelectedItems, setSelectedItems} from '../reducers/selected-items';
 import {setCursor} from '../reducers/cursor';
 
 import {clearSelection, getSelectedLeafItems} from '../helper/selection';
+import {setActiveTextTool} from '../helper/text-outline/controller.js';
 import TextTool from '../helper/tools/text-tool';
 import TextModeComponent from '../components/text-mode/text-mode.jsx';
 import BitTextModeComponent from '../components/bit-text-mode/bit-text-mode.jsx';
@@ -50,6 +51,9 @@ class TextMode extends React.Component {
             }
             if (nextProps.font !== this.props.font) {
                 this.tool.setFont(nextProps.font);
+            }
+            if (nextProps.customFonts !== this.props.customFonts) {
+                this.tool.setCustomFonts(nextProps.customFonts);
             }
             if (nextProps.rtl !== this.props.rtl) {
                 this.tool.setRtl(nextProps.rtl);
@@ -108,18 +112,22 @@ class TextMode extends React.Component {
             this.props.onUpdateImage,
             this.props.setTextEditTarget,
             this.props.changeFont,
-            nextProps.isBitmap
+            nextProps.isBitmap,
+            this.props.handleChangeModeSelect
         );
+        this.tool.setCustomFonts(nextProps.customFonts);
         this.tool.setRtl(this.props.rtl);
         this.tool.setColorState(nextProps.colorState);
         this.tool.setFont(nextProps.font);
         this.tool.activate();
+        setActiveTextTool(this.tool);
         if (textBoxToStartEditing) {
             this.tool.beginTextEdit(textBoxToStartEditing);
             this.props.textArea.select();
         }
     }
     deactivateTool () {
+        setActiveTextTool(null);
         this.tool.deactivateTool();
         this.tool.remove();
         this.tool = null;
@@ -148,8 +156,13 @@ TextMode.propTypes = {
         strokeColor: ColorStyleProptype,
         strokeWidth: PropTypes.number
     }).isRequired,
+    customFonts: PropTypes.arrayOf(PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        family: PropTypes.string.isRequired
+    })),
     font: PropTypes.string,
     handleChangeModeBitText: PropTypes.func.isRequired,
+    handleChangeModeSelect: PropTypes.func.isRequired,
     handleChangeModeText: PropTypes.func.isRequired,
     isBitmap: PropTypes.bool,
     isTextModeActive: PropTypes.bool.isRequired,
@@ -168,6 +181,7 @@ TextMode.propTypes = {
 
 const mapStateToProps = (state, ownProps) => ({
     colorState: state.scratchPaint.color,
+    customFonts: state.scratchPaint.customFonts,
     font: state.scratchPaint.font,
     isTextModeActive: ownProps.isBitmap ?
         state.scratchPaint.mode === Modes.BIT_TEXT :
@@ -189,6 +203,9 @@ const mapDispatchToProps = (dispatch, ownProps) => ({
     },
     handleChangeModeBitText: () => {
         dispatch(changeMode(Modes.BIT_TEXT));
+    },
+    handleChangeModeSelect: () => {
+        dispatch(changeMode(Modes.SELECT));
     },
     handleChangeModeText: () => {
         dispatch(changeMode(Modes.TEXT));

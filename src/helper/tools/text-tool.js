@@ -1,6 +1,8 @@
 import paper from '@turbowarp/paper';
 import Modes from '../../lib/modes';
-import {clearSelection, getSelectedLeafItems} from '../selection';
+import {clearSelection, getSelectedLeafItems, setItemSelection} from '../selection';
+import {convertTextItemsToOutlines} from '../text-outline/index.js';
+import log from '../../log/log';
 import BoundingBoxTool from '../selection-tools/bounding-box-tool';
 import NudgeTool from '../selection-tools/nudge-tool';
 import {hoverBounds} from '../guides';
@@ -50,9 +52,10 @@ class TextTool extends paper.Tool {
      * @param {!function} setTextEditTarget Call to set text editing target whenever text editing is active
      * @param {!function} changeFont Call to change the font in the dropdown
      * @param {?boolean} isBitmap True if text should be rasterized once it's deselected
+     * @param {function} onOutlineComplete Called after selected text is converted to outlines
      */
     constructor (textAreaElement, setSelectedItems, clearSelectedItems, setCursor, onUpdateImage, setTextEditTarget,
-        changeFont, isBitmap) {
+        changeFont, isBitmap, onOutlineComplete) {
         super();
         this.element = textAreaElement;
         this.setSelectedItems = setSelectedItems;
@@ -60,6 +63,9 @@ class TextTool extends paper.Tool {
         this.onUpdateImage = onUpdateImage;
         this.setTextEditTarget = setTextEditTarget;
         this.changeFont = changeFont;
+        this.onOutlineComplete = onOutlineComplete;
+        this.customFonts = [];
+        this.outlining = false;
         const paintMode = isBitmap ? Modes.BIT_TEXT : Modes.TEXT;
         this.boundingBoxTool = new BoundingBoxTool(
             paintMode,
@@ -130,6 +136,9 @@ class TextTool extends paper.Tool {
             this.textBox = selectedItems[0];
             this.mode = TextTool.SELECT_MODE;
         }
+    }
+    setCustomFonts (customFonts) {
+        this.customFonts = Array.isArray(customFonts) ? customFonts : [];
     }
     setFont (font) {
         this.font = font;
@@ -405,6 +414,48 @@ class TextTool extends paper.Tool {
             this.textBox.selected = false;
             this.lastTypeEvent = null;
         }
+    }
+    /**
+     * Convert the text currently being edited, or the selected text items, into outlined
+     * vector groups. Each text item is replaced in place, keeping its transform and style.
+     * @return {Promise<boolean>} Resolves true when at least one text item was outlined.
+     */
+    outlineText () {
+        if (this.isBitmap || this.outlining) return Promise.resolve(false);
+        const editing = this.mode === TextTool.TEXT_EDIT_MODE && this.textBox && this.textBox.parent;
+        let targets;
+        if (editing) {
+            this.textBox.content = this.element.value;
+            const item = this.textBox;
+            this.endTextEdit();
+            this.textBox = null;
+            targets = item.parent ? [item] : [];
+        } else {
+            targets = getSelectedLeafItems().filter(item => item instanceof paper.PointText);
+        }
+        if (!targets.length) return Promise.resolve(false);
+        this.outlining = true;
+        return convertTextItemsToOutlines(targets, this.customFonts)
+            .then(groups => {
+                this.outlining = false;
+                if (!groups.length) return false;
+                clearSelection(this.clearSelectedItems);
+                for (const group of groups) {
+                    setItemSelection(group, true);
+                    for (const child of group.children) {
+                        child.selected = true;
+                    }
+                }
+                this.setSelectedItems();
+                this.onUpdateImage();
+                if (this.onOutlineComplete) this.onOutlineComplete();
+                return true;
+            })
+            .catch(error => {
+                this.outlining = false;
+                log.error('Unable to outline text', error);
+                return false;
+            });
     }
     commitText () {
         if (!this.textBox || !this.textBox.parent) return;

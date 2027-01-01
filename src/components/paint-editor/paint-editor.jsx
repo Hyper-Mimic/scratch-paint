@@ -107,6 +107,7 @@ const PaintEditorComponent = props => (
                         </InputGroup>
                         <InputGroup className={styles.modModeTools}>
                             <ModeToolsContainer
+                                gandiEnabled={props.gandiEnabled}
                                 onUpdateImage={props.onUpdateImage}
                                 onCornerRadiiChange={props.onCornerRadiiChange}
                                 onManageFonts={props.onManageFonts}

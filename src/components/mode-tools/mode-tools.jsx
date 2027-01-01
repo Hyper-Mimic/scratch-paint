@@ -39,6 +39,7 @@ import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
 import penIcon from '../pen-mode/pen.svg';
+import textOutlineIcon from './text-outline.svg';
 
 import {MAX_STROKE_WIDTH} from '../../reducers/stroke-width';
 
@@ -112,6 +113,11 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Click to add points, drag for curves, click the first point to close',
             description: 'Hint shown for the pen tool',
             id: 'paint.modeTools.penHint'
+        },
+        outlineText: {
+            defaultMessage: 'Outline',
+            description: 'Label for the button that converts text into vector outlines',
+            id: 'paint.modeTools.outlineText'
         }
     });
 
@@ -262,6 +268,16 @@ const ModeToolsComponent = props => {
                         onManageFonts={props.onManageFonts}
                     />
                 </InputGroup>
+                {props.gandiEnabled ? (
+                    <InputGroup className={styles.modDashedBorderLeft}>
+                        <LabeledIconButton
+                            disabled={!props.canOutlineText}
+                            imgSrc={textOutlineIcon}
+                            title={props.intl.formatMessage(messages.outlineText)}
+                            onClick={props.onOutlineText}
+                        />
+                    </InputGroup>
+                ) : null}
             </div>
         );
     case Modes.ROUNDED_RECT:
@@ -346,11 +362,13 @@ ModeToolsComponent.propTypes = {
     bitBrushSize: PropTypes.number,
     bitEraserSize: PropTypes.number,
     brushValue: PropTypes.number,
+    canOutlineText: PropTypes.bool,
     className: PropTypes.string,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
     eraserValue: PropTypes.number,
     fillBitmapShapes: PropTypes.bool,
     format: PropTypes.oneOf(Object.keys(Formats)),
+    gandiEnabled: PropTypes.bool,
     hasSelectedUncurvedPoints: PropTypes.bool,
     hasSelectedUnpointedPoints: PropTypes.bool,
     intl: intlShape.isRequired,
@@ -368,6 +386,7 @@ ModeToolsComponent.propTypes = {
     onFlipVertical: PropTypes.func.isRequired,
     onManageFonts: PropTypes.func,
     onOutlineShapes: PropTypes.func.isRequired,
+    onOutlineText: PropTypes.func.isRequired,
     onPasteFromClipboard: PropTypes.func.isRequired,
     onPointPoints: PropTypes.func.isRequired,
     onUpdateImage: PropTypes.func.isRequired,
