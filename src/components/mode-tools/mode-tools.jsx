@@ -30,6 +30,7 @@ import bitEraserIcon from '../bit-eraser-mode/eraser.svg';
 import bitLineIcon from '../bit-line-mode/line.svg';
 import brushIcon from '../brush-mode/brush.svg';
 import curvedPointIcon from '!../../tw-recolor/build!./icons/curved-point.svg';
+import detachIcon from '!../../tw-recolor/build!./icons/detach.svg';
 import eraserIcon from '../eraser-mode/eraser.svg';
 import flipHorizontalIcon from '!../../tw-recolor/build!./icons/flip-horizontal.svg';
 import flipVerticalIcon from '!../../tw-recolor/build!./icons/flip-vertical.svg';
@@ -83,6 +84,11 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Pointed',
             description: 'Label for the button that converts selected points to sharp points',
             id: 'paint.modeTools.pointed'
+        },
+        detach: {
+            defaultMessage: 'Detach',
+            description: 'Label for the button that separates the selected part of a path into a new shape',
+            id: 'paint.modeTools.detach'
         },
         thickness: {
             defaultMessage: 'Thickness',
@@ -201,6 +207,15 @@ const ModeToolsComponent = props => {
                         imgSrc={straightPointIcon}
                         title={props.intl.formatMessage(messages.pointed)}
                         onClick={props.onPointPoints}
+                    />
+                </InputGroup>
+                <InputGroup className={classNames(styles.modDashedBorder, styles.modLabeledIconHeight)}>
+                    <LabeledIconButton
+                        disabled={!props.canDetachSelection}
+                        hideLabel={hideLabel(props.intl.locale)}
+                        imgSrc={detachIcon}
+                        title={props.intl.formatMessage(messages.detach)}
+                        onClick={props.onDetachSelection}
                     />
                 </InputGroup>
                 <InputGroup className={classNames(styles.modLabeledIconHeight)}>
@@ -362,6 +377,7 @@ ModeToolsComponent.propTypes = {
     bitBrushSize: PropTypes.number,
     bitEraserSize: PropTypes.number,
     brushValue: PropTypes.number,
+    canDetachSelection: PropTypes.bool,
     canOutlineText: PropTypes.bool,
     className: PropTypes.string,
     clipboardItems: PropTypes.arrayOf(PropTypes.array),
@@ -380,6 +396,7 @@ ModeToolsComponent.propTypes = {
     onCopyToClipboard: PropTypes.func.isRequired,
     onCurvePoints: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
+    onDetachSelection: PropTypes.func.isRequired,
     onEraserSliderChange: PropTypes.func,
     onFillShapes: PropTypes.func.isRequired,
     onFlipHorizontal: PropTypes.func.isRequired,

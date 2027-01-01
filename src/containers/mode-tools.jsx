@@ -19,6 +19,7 @@ import {HANDLE_RATIO, ensureClockwise} from '../helper/math';
 import {getRaster} from '../helper/layer';
 import {flipBitmapHorizontal, flipBitmapVertical, selectAllBitmap} from '../helper/bitmap';
 import {getActiveTextTool} from '../helper/text-outline/controller.js';
+import {detachSelection, hasDetachableSelection} from '../helper/detach-selection';
 import Formats, {isBitmap} from '../lib/format';
 import Modes from '../lib/modes';
 
@@ -30,7 +31,9 @@ class ModeTools extends React.Component {
             '_getSelectedUnpointedPoints',
             'hasSelectedUncurvedPoints',
             'hasSelectedUnpointedPoints',
+            'canDetachSelection',
             'handleCurvePoints',
+            'handleDetachSelection',
             'handleFlipHorizontal',
             'handleFlipVertical',
             'handleDelete',
@@ -80,6 +83,15 @@ class ModeTools extends React.Component {
     hasSelectedUnpointedPoints () {
         const points = this._getSelectedUnpointedPoints();
         return points.length > 0;
+    }
+    canDetachSelection () {
+        return hasDetachableSelection();
+    }
+    handleDetachSelection () {
+        if (detachSelection()) {
+            this.props.setSelectedItems(this.props.format);
+            this.props.onUpdateImage();
+        }
     }
     handleCurvePoints () {
         let changed;
@@ -218,6 +230,7 @@ class ModeTools extends React.Component {
     render () {
         return (
             <ModeToolsComponent
+                canDetachSelection={this.canDetachSelection()}
                 canOutlineText={this.props.canOutlineText}
                 gandiEnabled={this.props.gandiEnabled}
                 hasSelectedUncurvedPoints={this.hasSelectedUncurvedPoints()}
@@ -225,6 +238,7 @@ class ModeTools extends React.Component {
                 onCopyToClipboard={this.props.onCopyToClipboard}
                 onCurvePoints={this.handleCurvePoints}
                 onDelete={this.handleDelete}
+                onDetachSelection={this.handleDetachSelection}
                 onFlipHorizontal={this.handleFlipHorizontal}
                 onFlipVertical={this.handleFlipVertical}
                 onManageFonts={this.props.onManageFonts}
