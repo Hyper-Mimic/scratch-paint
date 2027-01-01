@@ -36,12 +36,20 @@ class PaperCanvas extends React.Component {
             'maybeZoomToFit',
             'switchCostume',
             'onViewResize',
-            'recalibrateSize'
+            'recalibrateSize',
+            'handleCanvasResize'
         ]);
     }
     componentDidMount () {
         paper.setup(this.canvas);
         paper.view.on('resize', this.onViewResize);
+        // The canvas is sized by its container (for example when the design panel is dragged
+        // wider). Paper only watches window resize, so without an observer the canvas bitmap
+        // keeps its old size and the browser stretches it to fit the new CSS size.
+        if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver = new ResizeObserver(this.handleCanvasResize);
+            this.resizeObserver.observe(this.canvas);
+        }
         resetZoom();
         if (this.props.zoomLevelId) {
             this.props.setZoomLevelId(this.props.zoomLevelId);
@@ -83,6 +91,10 @@ class PaperCanvas extends React.Component {
         }
     }
     componentWillUnmount () {
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+            this.resizeObserver = null;
+        }
         this.clearQueuedImport();
         // shouldZoomToFit means the zoom level hasn't been initialized yet
         if (!this.shouldZoomToFit) {
@@ -318,7 +330,31 @@ class PaperCanvas extends React.Component {
         performSnapshot(this.props.undoSnapshot, Formats.VECTOR_SKIP_CONVERT);
         this.maybeZoomToFit();
     }
+    handleCanvasResize () {
+        if (!paper.view) return;
+        // Resize synchronously inside the ResizeObserver callback (which runs before paint) so
+        // the bitmap and its CSS box change in the same frame. Deferring to rAF or setTimeout
+        // leaves a frame where the canvas is stretched, which shows up as jitter while the
+        // panel width animates.
+        const elemSize = paper.DomElement.getSize(paper.view.element);
+        elemSize.width = Math.round(elemSize.width);
+        elemSize.height = Math.round(elemSize.height);
+        this.containerResizing = true;
+        try {
+            paper.view.setViewSize(elemSize);
+        } finally {
+            this.containerResizing = false;
+        }
+    }
     onViewResize () {
+        if (this.containerResizing) {
+            // A layout-driven resize (panel collapse/expand or resizer drag) changes only how
+            // much room there is for the viewport. Include the current viewport in the
+            // workspace bounds instead of clamping, so the artwork does not jump around.
+            setWorkspaceBounds(false);
+            this.props.updateViewBounds(paper.view.matrix);
+            return;
+        }
         setWorkspaceBounds(true /* clipEmpty */);
         clampViewBounds();
         // Fix incorrect paper canvas scale on browser zoom reset
