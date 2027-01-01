@@ -14,6 +14,7 @@ import {getSelectedLeafItems} from '../helper/selection';
 import {getRaster, hideGuideLayers, showGuideLayers} from '../helper/layer';
 import {commitRectToBitmap, commitOvalToBitmap, commitSelectionToBitmap, getHitBounds} from '../helper/bitmap';
 import {performSnapshot} from '../helper/undo';
+import withFastStyleExport from '../helper/fast-svg';
 import {scaleWithStrokes} from '../helper/math';
 
 import {
@@ -147,13 +148,15 @@ const UpdateImageHOC = function (WrappedComponent) {
             const centerX = bounds.width === 0 ? 0 : (SVG_ART_BOARD_WIDTH / 2) - bounds.x;
             const centerY = bounds.height === 0 ? 0 : (SVG_ART_BOARD_HEIGHT / 2) - bounds.y;
 
-            this.props.onUpdateImage(
-                true /* isVector */,
+            const svgString = withFastStyleExport(paper.project.layers, () =>
                 paper.project.exportSVG({
                     asString: true,
                     bounds: 'content',
                     matrix: new paper.Matrix().translate(-bounds.x, -bounds.y)
-                }),
+                }));
+            this.props.onUpdateImage(
+                true /* isVector */,
+                svgString,
                 centerX,
                 centerY);
             scaleWithStrokes(paper.project.activeLayer, 2, new paper.Point());

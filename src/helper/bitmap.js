@@ -1,4 +1,5 @@
 import paper from '@turbowarp/paper';
+import withFastStyleExport from './fast-svg';
 import {createCanvas, clearRaster, getRaster, hideGuideLayers, showGuideLayers} from './layer';
 import {getGuideColor} from './guides';
 import {clearSelection} from './selection';
@@ -449,10 +450,10 @@ const convertToBitmap = function (clearSelectedItems, onUpdateImage, optFontInli
     // Export svg
     const guideLayers = hideGuideLayers(true /* includeRaster */);
     const bounds = paper.project.activeLayer.drawnBounds;
-    const svg = paper.project.exportSVG({
+    const svg = withFastStyleExport(paper.project.layers, () => paper.project.exportSVG({
         bounds: 'content',
         matrix: new paper.Matrix().translate(-bounds.x, -bounds.y)
-    });
+    }));
     showGuideLayers(guideLayers);
 
     // Get rid of anti-aliasing
