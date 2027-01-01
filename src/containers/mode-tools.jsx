@@ -20,6 +20,7 @@ import {getRaster} from '../helper/layer';
 import {flipBitmapHorizontal, flipBitmapVertical, selectAllBitmap} from '../helper/bitmap';
 import {getActiveTextTool} from '../helper/text-outline/controller.js';
 import {detachSelection, hasDetachableSelection} from '../helper/detach-selection';
+import {isItemEditable} from '../helper/locking';
 import Formats, {isBitmap} from '../lib/format';
 import Modes from '../lib/modes';
 
@@ -163,8 +164,8 @@ class ModeTools extends React.Component {
     }
     _handleFlip (horizontalScale, verticalScale, selectedItems) {
         if (selectedItems.length === 0) {
-            // If nothing is selected, select everything
-            selectedItems = getAllRootItems();
+            // If nothing is selected, flip everything that is not locked
+            selectedItems = getAllRootItems().filter(item => isItemEditable(item));
         }
         // Record old indices
         for (const item of selectedItems) {

@@ -4,6 +4,7 @@ import Modes from '../lib/modes';
 import {getItemsGroup, isGroup} from './group';
 import {getRootItem, isCompoundPathItem, isBoundsItem, isPathItem, isPGTextItem} from './item';
 import {getItemsCompoundPath, isCompoundPath, isCompoundPathChild} from './compound-path';
+import {isItemEditable, isTreeLocked} from './locking';
 import {sortItemsByZIndex} from './math';
 
 /**
@@ -52,7 +53,8 @@ const getAllSelectableRootItems = function () {
     const allItems = getAllRootItems();
     const selectables = [];
     for (let i = 0; i < allItems.length; i++) {
-        if (allItems[i].data && !allItems[i].data.isHelperItem) {
+        if (allItems[i].data && !allItems[i].data.isHelperItem &&
+            !isTreeLocked(allItems[i])) {
             selectables.push(allItems[i]);
         }
     }
@@ -96,6 +98,9 @@ const _setGroupSelection = function (root, selected, fullySelected) {
 };
 
 const setItemSelection = function (item, state, fullySelected) {
+    if (state && !isItemEditable(item)) {
+        return;
+    }
     const parentGroup = getItemsGroup(item);
     const itemsCompoundPath = getItemsCompoundPath(item);
     
@@ -182,7 +187,8 @@ const getSelectedLeafItems = function () {
 
     for (let i = 0; i < allItems.length; i++) {
         const item = allItems[i];
-        if (!(item instanceof paper.Layer) && !isGroup(item) && item.data && !item.data.isSelectionBound) {
+        if (!(item instanceof paper.Layer) && !isGroup(item) && item.data && !item.data.isSelectionBound &&
+            isItemEditable(item)) {
             items.push(item);
         }
     }
@@ -303,6 +309,7 @@ const _checkBoundsItem = function (selectionRect, item, event) {
 };
 
 const _handleRectangularSelectionItems = function (item, event, rect, mode, root) {
+    if (!isItemEditable(item)) return true;
     if (isPathItem(item)) {
         let segmentMode = false;
         
@@ -373,7 +380,7 @@ const _handleRectangularSelectionItems = function (item, event, rect, mode, root
 const _rectangularSelectionGroupLoop = function (group, rect, root, event, mode) {
     for (let i = 0; i < group.children.length; i++) {
         const child = group.children[i];
-        
+        if (!isItemEditable(child)) continue;
         if (isGroup(child) || isCompoundPathItem(child)) {
             _rectangularSelectionGroupLoop(child, rect, root, event, mode);
         } else {

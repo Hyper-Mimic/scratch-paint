@@ -1,5 +1,6 @@
 import paper from '@turbowarp/paper';
 import {getSelectedRootItems, setItemSelection} from '../selection';
+import {isItemEditable} from '../locking';
 import {CENTER} from '../view';
 import {ensureClockwise} from '../math';
 
@@ -532,6 +533,7 @@ const selectRootItemById = (id, additive) => {
     const found = findLayerItem(id);
     if (!found) return false;
     const target = getTopLevelRoot(found);
+    if (!isItemEditable(target)) return false;
     let next;
     if (additive) {
         next = getSelectedRootItems();

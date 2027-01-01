@@ -12,6 +12,7 @@ import {
     getSelectedRootItems
 } from '../helper/selection';
 import {getTrimmedRaster} from '../helper/bitmap';
+import {isItemEditable} from '../helper/locking';
 import Formats, {isBitmap} from '../lib/format';
 import Modes from '../lib/modes';
 
@@ -48,7 +49,7 @@ const CopyPasteHOC = function (WrappedComponent) {
                     if (!raster) return;
                     selectedItems.push(raster);
                 } else {
-                    selectedItems = getAllRootItems();
+                    selectedItems = getAllRootItems().filter(item => isItemEditable(item));
                 }
             }
             const clipboardItems = [];
