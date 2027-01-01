@@ -200,6 +200,12 @@ $border-radius: 0.25rem;
         justify-content: flex-start;
     }
 
+    /* The Gandi tools add three buttons to the selector; keep two columns at narrow widths so
+       the taller column does not stretch the canvas row. */
+    .mode-selector.mod-gandi-tools {
+        flex-direction: row;
+    }
+
     .controls-container {
         margin-right: $grid-unit;
         margin-left: $grid-unit;

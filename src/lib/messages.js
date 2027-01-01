@@ -26,6 +26,11 @@ const messages = defineMessages({
         description: 'Label for the oval-drawing tool',
         id: 'paint.ovalMode.oval'
     },
+    pen: {
+        defaultMessage: 'Pen',
+        description: 'Label for the pen tool',
+        id: 'paint.penMode.pen'
+    },
     rect: {
         defaultMessage: 'Rectangle',
         description: 'Label for the rectangle tool',

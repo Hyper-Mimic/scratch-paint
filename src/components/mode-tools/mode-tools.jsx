@@ -38,6 +38,7 @@ import bitOvalIcon from '../bit-oval-mode/oval.svg';
 import bitRectIcon from '../bit-rect-mode/rectangle.svg';
 import bitOvalOutlinedIcon from '../bit-oval-mode/oval-outlined.svg';
 import bitRectOutlinedIcon from '../bit-rect-mode/rectangle-outlined.svg';
+import penIcon from '../pen-mode/pen.svg';
 
 import {MAX_STROKE_WIDTH} from '../../reducers/stroke-width';
 
@@ -106,6 +107,11 @@ const ModeToolsComponent = props => {
             defaultMessage: 'Outlined',
             description: 'Label for the button that sets the bitmap rectangle/oval mode to draw filled-in shapes',
             id: 'paint.modeTools.outlined'
+        },
+        penHint: {
+            defaultMessage: 'Click to add points, drag for curves, click the first point to close',
+            description: 'Hint shown for the pen tool',
+            id: 'paint.modeTools.penHint'
         }
     });
 
@@ -265,6 +271,22 @@ const ModeToolsComponent = props => {
                     cornerRadii={props.roundedRectRadii}
                     onCornerRadiiChange={props.onCornerRadiiChange}
                 />
+            </div>
+        );
+    case Modes.PEN:
+        return (
+            <div className={classNames(props.className, styles.modeTools)}>
+                <div>
+                    <img
+                        alt={props.intl.formatMessage(messages.penHint)}
+                        className={styles.modeToolsIcon}
+                        draggable={false}
+                        src={penIcon}
+                    />
+                </div>
+                <span className={styles.modeToolsHint}>
+                    {props.intl.formatMessage(messages.penHint)}
+                </span>
             </div>
         );
     case Modes.BIT_RECT:

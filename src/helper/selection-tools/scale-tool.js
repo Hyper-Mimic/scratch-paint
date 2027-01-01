@@ -48,6 +48,8 @@ class ScaleTool {
         this.origCenter = boundsPath.bounds.center;
         this.isCorner = this._isCorner(index);
         this.centered = false;
+        this.aspectLocked = selectedItems.length > 0 &&
+            selectedItems.every(item => Boolean(item.data && item.data.lockAspectRatio));
         this.lastSx = 1;
         this.lastSy = 1;
         this.boundsPath = boundsPath;
@@ -118,7 +120,17 @@ class ScaleTool {
 
         const signx = sx > 0 ? 1 : -1;
         const signy = sy > 0 ? 1 : -1;
-        if (this.isCorner && !event.modifiers.shift) {
+        if (this.aspectLocked) {
+            // Locked layers keep their width/height ratio even when dragging an edge handle.
+            let factor;
+            if (this.isCorner) {
+                factor = Math.max(Math.abs(sx), Math.abs(sy));
+            } else {
+                factor = Math.abs(sx) === 1 ? Math.abs(sy) : Math.abs(sx);
+            }
+            sx = signx * factor;
+            sy = signy * factor;
+        } else if (this.isCorner && !event.modifiers.shift) {
             sx = sy = Math.max(Math.abs(sx), Math.abs(sy));
             sx *= signx;
             sy *= signy;

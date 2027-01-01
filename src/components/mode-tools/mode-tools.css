@@ -30,3 +30,12 @@
     height: 2.85rem; /* for the second row so the dashed borders are equal in size */
     align-items: center;
 }
+
+.mode-tools-hint {
+    font-size: 0.625rem;
+    color: $text-primary;
+    max-width: 16rem;
+    line-height: 1.2;
+    user-select: none;
+    cursor: default;
+}

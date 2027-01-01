@@ -28,6 +28,10 @@ const VECTOR_KEYBINDINGS = {
     r: Modes.RECT
 };
 
+const GANDI_VECTOR_KEYBINDINGS = {
+    p: Modes.PEN
+};
+
 const BITMAP_KEYBINDINGS = {
     b: Modes.BIT_BRUSH,
     l: Modes.BIT_LINE,
@@ -107,6 +111,10 @@ const KeyboardShortcutsHOC = function (WrappedComponent) {
                     if (Object.prototype.hasOwnProperty.call(VECTOR_KEYBINDINGS, lowercaseKey)) {
                         this.props.changeMode(VECTOR_KEYBINDINGS[lowercaseKey]);
                         event.preventDefault();
+                    } else if (this.props.gandiEnabled !== false &&
+                        Object.prototype.hasOwnProperty.call(GANDI_VECTOR_KEYBINDINGS, lowercaseKey)) {
+                        this.props.changeMode(GANDI_VECTOR_KEYBINDINGS[lowercaseKey]);
+                        event.preventDefault();
                     }
                 } else if (isBitmap(this.props.format)) {
                     if (Object.prototype.hasOwnProperty.call(BITMAP_KEYBINDINGS, lowercaseKey)) {
@@ -158,6 +166,7 @@ const KeyboardShortcutsHOC = function (WrappedComponent) {
         changeMode: PropTypes.func.isRequired,
         clearSelectedItems: PropTypes.func.isRequired,
         format: PropTypes.oneOf(Object.keys(Formats)),
+        gandiEnabled: PropTypes.bool,
         mode: PropTypes.oneOf(Object.keys(Modes)).isRequired,
         onCopyToClipboard: PropTypes.func.isRequired,
         onPasteFromClipboard: PropTypes.func.isRequired,

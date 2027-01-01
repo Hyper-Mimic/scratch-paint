@@ -27,6 +27,7 @@ import Loupe from '../loupe/loupe.jsx';
 import FixedToolsContainer from '../../containers/fixed-tools.jsx';
 import ModeToolsContainer from '../../containers/mode-tools.jsx';
 import OvalMode from '../../containers/oval-mode.jsx';
+import PenMode from '../../containers/pen-mode.jsx';
 import RectMode from '../../containers/rect-mode.jsx';
 import ReshapeMode from '../../containers/reshape-mode.jsx';
 import SelectMode from '../../containers/select-mode.jsx';
@@ -44,6 +45,7 @@ import zoomResetIcon from './icons/zoom-reset.svg';
 import themeIcon from './icons/theme.svg';
 
 import RoundedRectMode from '../../containers/rounded-rect-mode.jsx';
+import GandiPanel from '../../containers/gandi-panel.jsx';
 
 const messages = defineMessages({
     bitmap: {
@@ -141,7 +143,11 @@ const PaintEditorComponent = props => (
         <div className={styles.topAlignRow}>
             {/* Modes */}
             {props.canvas !== null && isVector(props.format) ? ( // eslint-disable-line no-negated-condition
-                <div className={styles.modeSelector}>
+                <div
+                    className={classNames(styles.modeSelector, {
+                        [styles.modGandiTools]: props.gandiEnabled
+                    })}
+                >
                     <SelectMode
                         onUpdateImage={props.onUpdateImage}
                     />
@@ -175,6 +181,11 @@ const PaintEditorComponent = props => (
                         onCornerRadiiChange={props.onCornerRadiiChange}
                         roundedRectRadii={props.roundedRectRadii}
                     />
+                    {props.gandiEnabled ? (
+                        <PenMode
+                            onUpdateImage={props.onUpdateImage}
+                        />
+                    ) : null}
                 </div>
             ) : null}
 
@@ -328,6 +339,12 @@ const PaintEditorComponent = props => (
                     </InputGroup>
                 </div>
             </div>
+            {props.gandiEnabled && props.canvas !== null && isVector(props.format) ?
+                <GandiPanel
+                    name={props.name}
+                    onUpdateImage={props.onUpdateImage}
+                /> : null
+            }
         </div>
     </div>
 );
@@ -338,6 +355,7 @@ PaintEditorComponent.propTypes = {
     canvas: PropTypes.instanceOf(Element),
     colorInfo: Loupe.propTypes.colorInfo,
     format: PropTypes.oneOf(Object.keys(Formats)),
+    gandiEnabled: PropTypes.bool,
     image: PropTypes.oneOfType([
         PropTypes.string,
         PropTypes.instanceOf(HTMLImageElement)

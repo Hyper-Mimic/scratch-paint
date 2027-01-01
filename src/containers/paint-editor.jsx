@@ -124,6 +124,10 @@ class PaintEditor extends React.Component {
         if (this.props.customFonts !== newProps.customFonts) {
             this.props.onCustomFontsChanged(newProps.customFonts);
         }
+        if (newProps.gandiEnabled === false && this.props.gandiEnabled !== false &&
+            this.props.mode === Modes.PEN) {
+            this.props.changeMode(Modes.SELECT);
+        }
     }
     componentDidUpdate (prevProps) {
         if (this.props.isEyeDropping && !prevProps.isEyeDropping) {
@@ -225,6 +229,9 @@ class PaintEditor extends React.Component {
                 /* falls through */
             case Modes.SELECT:
                 this.props.changeMode(Modes.BIT_SELECT);
+                break;
+            case Modes.PEN:
+                this.props.changeMode(Modes.BIT_BRUSH);
                 break;
             default:
                 log.error(`Mode not handled: ${this.props.mode}`);
@@ -341,6 +348,7 @@ class PaintEditor extends React.Component {
                 canvas={this.state.canvas}
                 colorInfo={this.state.colorInfo}
                 format={this.props.format}
+                gandiEnabled={this.props.gandiEnabled !== false}
                 image={this.props.image}
                 imageFormat={this.props.imageFormat}
                 imageId={this.props.imageId}
@@ -385,6 +393,7 @@ PaintEditor.propTypes = {
     onManageFonts: PropTypes.func,
     format: PropTypes.oneOf(Object.keys(Formats)), // Internal, up-to-date data format
     fontInlineFn: PropTypes.func,
+    gandiEnabled: PropTypes.bool,
     handleSwitchToBitmap: PropTypes.func.isRequired,
     handleSwitchToVector: PropTypes.func.isRequired,
     image: PropTypes.oneOfType([
@@ -428,7 +437,8 @@ PaintEditor.defaultProps = {
     width: 480,
     height: 360,
     theme: 'light',
-    customFonts: []
+    customFonts: [],
+    gandiEnabled: true
 };
 
 const mapStateToProps = state => ({

@@ -10,7 +10,8 @@ const vectorModesObj = {
     OVAL: null,
     RECT: null,
     ROUNDED_RECT: null,
-    TEXT: null
+    TEXT: null,
+    PEN: null
 };
 const bitmapModesObj = {
     BIT_BRUSH: null,
