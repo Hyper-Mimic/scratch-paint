@@ -516,9 +516,6 @@ class GandiPanelComponent extends React.Component {
                 <div
                     className={classNames(styles.panel, this.props.className)}
                     style={this.props.panelStyle}
-                    title={intl.formatMessage(
-                        this.props.activeTab === 'layers' ? messages.layers : messages.title
-                    )}
                 >
                     <div className={styles.tabBar}>
                         <Button
@@ -554,7 +551,10 @@ class GandiPanelComponent extends React.Component {
                         <div className={styles.designScroll}>
                             {/* Transform */}
                             <div className={styles.section}>
-                                <div className={styles.sectionTitle}>
+                                <div
+                                    className={styles.sectionTitle}
+                                    title={intl.formatMessage(messages.transform)}
+                                >
                                     {intl.formatMessage(messages.transform)}
                                 </div>
                                 <div className={styles.fieldGrid}>
@@ -634,7 +634,10 @@ class GandiPanelComponent extends React.Component {
 
                             {/* Arrange */}
                             <div className={styles.section}>
-                                <div className={styles.sectionTitle}>
+                                <div
+                                    className={styles.sectionTitle}
+                                    title={intl.formatMessage(messages.arrange)}
+                                >
                                     {intl.formatMessage(messages.arrange)}
                                 </div>
                                 <div className={styles.buttonGrid}>
@@ -695,7 +698,10 @@ class GandiPanelComponent extends React.Component {
 
                             {/* Boolean + pathfinder */}
                             <div className={styles.section}>
-                                <div className={styles.sectionTitle}>
+                                <div
+                                    className={styles.sectionTitle}
+                                    title={intl.formatMessage(messages.combine)}
+                                >
                                     {intl.formatMessage(messages.combine)}
                                 </div>
                                 <div className={styles.buttonGrid}>
@@ -724,7 +730,10 @@ class GandiPanelComponent extends React.Component {
 
                             {/* Export */}
                             <div className={styles.section}>
-                                <div className={styles.sectionTitle}>
+                                <div
+                                    className={styles.sectionTitle}
+                                    title={intl.formatMessage(messages.export)}
+                                >
                                     {intl.formatMessage(messages.export)}
                                 </div>
                                 <div className={styles.exportRow}>
